@@ -35,7 +35,7 @@ class TooManyProductsFoundError:
 
 class Server(ABC):
     def __init__(self):
-        self.n_max_returned_entries = 3
+        self.n_max_returned_entries = 5
 
     @abstractmethod
     def get_entries(self, n_letters):
@@ -65,7 +65,8 @@ class ListServer(Server):
 
         if len(lst) > self.n_max_returned_entries:
             raise TooManyProductsFoundError()
-        return lst.sort(key=lambda x: x.price)
+
+        return sorted(lst, key=lambda x: x.price)
 
 
 class MapServer(Server):
@@ -91,7 +92,8 @@ class MapServer(Server):
 
         if len(lst) > self.n_max_returned_entries:
             raise TooManyProductsFoundError()
-        return lst.sort(key=lambda x: x.price)
+
+        return sorted(lst, key=lambda x: x.price)
 
 
 class Client:
