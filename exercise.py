@@ -17,13 +17,13 @@ class Product:
         self.price = _price
 
     def __eq__(self, other):
-        return self.name == other.name and self.price == other.price
+        return type(other) == Product and (self.name == other.name and self.price == other.price)
 
     def __hash__(self):
         return hash((self.name, self.price))
 
 
-class TooManyProductsFoundError:
+class TooManyProductsFoundError(Exception):
     # Reprezentuje wyjątek związany ze znalezieniem zbyt dużej liczby produktów.
     pass
 
@@ -34,8 +34,7 @@ class TooManyProductsFoundError:
 #   (3) możliwość odwołania się do metody `get_entries(self, n_letters)` zwracającą listę produktów spełniających kryterium wyszukiwania
 
 class Server(ABC):
-    def __init__(self):
-        self.n_max_returned_entries = 5
+    n_max_returned_entries = 5
 
     @abstractmethod
     def get_entries(self, n_letters):
@@ -44,7 +43,6 @@ class Server(ABC):
 
 class ListServer(Server):
     def __init__(self, _products: List[Product]):
-        super().__init__()
         self.products = _products[:]
 
     def get_entries(self, n_letters) -> List[Product]:
@@ -63,7 +61,7 @@ class ListServer(Server):
                 if (numbers == 2 or numbers == 3) and letters == n_letters:
                     lst.append(p)
 
-        if len(lst) > self.n_max_returned_entries:
+        if len(lst) > Server.n_max_returned_entries:
             raise TooManyProductsFoundError()
 
         return sorted(lst, key=lambda x: x.price)
@@ -71,7 +69,6 @@ class ListServer(Server):
 
 class MapServer(Server):
     def __init__(self, _products: List[Product]):
-        super().__init__()
         self.products = {p.name: p for p in _products}
 
     def get_entries(self, n_letters):
@@ -90,7 +87,7 @@ class MapServer(Server):
                 if (numbers == 2 or numbers == 3) and letters == n_letters:
                     lst.append(self.products[name])
 
-        if len(lst) > self.n_max_returned_entries:
+        if len(lst) > Server.n_max_returned_entries:
             raise TooManyProductsFoundError()
 
         return sorted(lst, key=lambda x: x.price)
